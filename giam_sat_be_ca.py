@@ -22,6 +22,13 @@ MUC_TOT = (85, 100)            # khoảng tốt của mực nước (%)
 CHU_KY = 1000                  # bao nhiêu mili giây đọc cảm biến một lần
 SO_MAU, SO_DU_DOAN = 60, 10    # số điểm trên biểu đồ và số điểm dự đoán
 
+# Thông tin sinh viên hiện dưới tiêu đề
+TRUONG = "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT"
+KHOA = "KHOA ĐIỆN - ĐIỆN TỬ"
+MON = "Môn: Cơ sở và ứng dụng IoT"
+HO_TEN = "Họ và tên: Đỗ Quốc Bình"
+MSSV = "MSSV: 23161231"
+
 
 # ---------------- DỮ LIỆU ----------------
 class HeThong:
@@ -183,11 +190,11 @@ def chu(p, x, y, w, h, s, co, m, dam=False, can=Qt.AlignmentFlag.AlignLeft):
 
 def o_nut(i):
     """Vị trí hai nút ON, OFF của hàng thứ i."""
-    y = 146 + i * 50
+    y = 246 + i * 46
     return QRectF(268, y, 52, 28), QRectF(326, y, 52, 28)
 
 
-O_PH, O_TDS = QRectF(276, 740, 48, 20), QRectF(328, 740, 48, 20)
+O_PH, O_TDS = QRectF(276, 780, 48, 20), QRectF(328, 780, 48, 20)
 
 
 class BangDieuKhien(QWidget):
@@ -242,19 +249,20 @@ class BangDieuKhien(QWidget):
         p.translate(lx, ly)
         p.scale(k, k)
         self.ve_tieu_de(p)
-        self.ve_khung(p, 96, 250, "ĐIỀU KHIỂN")
+        self.ve_thong_tin(p)
+        self.ve_khung(p, 198, 234, "ĐIỀU KHIỂN")
         for i, (ten, nhan) in enumerate(THIET_BI):
             self.ve_hang(p, i, ten, nhan)
-        self.ve_khung(p, 354, 186, "CẢM BIẾN")
+        self.ve_khung(p, 440, 172, "CẢM BIẾN")
         for i, cb in enumerate(CAM_BIEN):
-            self.ve_the(p, 22 + i % 2 * 183, 394 + i // 2 * 71, *cb)
-        self.ve_khung(p, 548, 350, "BIỂU ĐỒ GIÁM SÁT")
-        self.ve_bieu_do(p, 588, "Nhiệt độ nước (°C) - nét đứt: dự đoán", self.ht.luu["nhiet"], "#c62828", NHIET_TOT, 1,
+            self.ve_the(p, 22 + i % 2 * 183, 480 + i // 2 * 64, *cb)
+        self.ve_khung(p, 620, 278, "BIỂU ĐỒ GIÁM SÁT")
+        self.ve_bieu_do(p, 660, "Nhiệt độ nước (°C) - nét đứt: dự đoán", self.ht.luu["nhiet"], "#c62828", NHIET_TOT, 1,
                         self.ht.du_doan())
         if self.bieu_do_2 == "ph":
-            self.ve_bieu_do(p, 738, "Độ pH", self.ht.luu["ph"], "#1565c0", PH_TOT, .4)
+            self.ve_bieu_do(p, 778, "Độ pH", self.ht.luu["ph"], "#1565c0", PH_TOT, .4)
         else:
-            self.ve_bieu_do(p, 738, "TDS (ppm)", self.ht.luu["tds"], "#00796b", TDS_TOT, 40)
+            self.ve_bieu_do(p, 778, "TDS (ppm)", self.ht.luu["tds"], "#00796b", TDS_TOT, 40)
         for o, ten, nhan in ((O_PH, "ph", "pH"), (O_TDS, "tds", "TDS")):
             self.ve_nut(p, o, nhan, self.bieu_do_2 == ten)
         p.end()
@@ -272,6 +280,18 @@ class BangDieuKhien(QWidget):
         chu(p, 90, 16, 300, 24, "HỆ THỐNG ĐIỀU KHIỂN", 19, "#ffffff", True)
         chu(p, 90, 38, 300, 24, "VÀ GIÁM SÁT BỂ CÁ", 19, "#ffffff", True)
         chu(p, 90, 62, 300, 18, "Thông minh  •  An toàn  •  Tiện lợi", 12, "#d5ebff")
+
+    def ve_thong_tin(self, p):
+        """Khung thông tin trường, khoa, môn học và sinh viên."""
+        giua, phai = Qt.AlignmentFlag.AlignHCenter, Qt.AlignmentFlag.AlignRight
+        self.ve_nen_the(p, 12, 94, 380, 96)
+        chu(p, 18, 99, 368, 22, TRUONG, 16, XANH_DAM, True, giua)
+        chu(p, 18, 121, 368, 20, KHOA, 14, XANH_DAM, True, giua)
+        chu(p, 18, 141, 368, 19, MON, 13, CHU_DAM, False, giua)
+        but(p, "#8fd0ff", 1)
+        ke(p, 26, 163, 378, 163)
+        chu(p, 26, 165, 220, 21, HO_TEN, 13, CHU_DAM, True)
+        chu(p, 248, 165, 130, 21, MSSV, 13, CHU_DAM, True, phai)
 
     def ve_khung(self, p, y, cao, ten):
         p.setPen(QColor("#5cc8ff"))
@@ -294,16 +314,16 @@ class BangDieuKhien(QWidget):
         p.drawRoundedRect(QRectF(x, y, w, h), 10, 10)
 
     def ve_hang(self, p, i, ten, nhan):
-        y, bat = 138 + i * 50, self.ht.bat[ten]
-        self.ve_nen_the(p, 22, y, 360, 44)
+        y, bat = 240 + i * 46, self.ht.bat[ten]
+        self.ve_nen_the(p, 22, y, 360, 40)
         to(p, "#ffffff")
-        tron(p, 46, y + 22, 17)
+        tron(p, 46, y + 20, 17)
         p.save()
-        p.translate(46, y + 22)
+        p.translate(46, y + 20)
         self.ve_hinh(p, ten, bat)
         p.restore()
-        chu(p, 72, y + 4, 196, 20, nhan, 14, CHU_DAM, True)
-        chu(p, 72, y + 22, 196, 17, self.ht.che_do(ten), 11, "#1b7f4b" if bat else "#6b7f95")
+        chu(p, 72, y + 2, 196, 20, nhan, 14, CHU_DAM, True)
+        chu(p, 72, y + 20, 196, 17, self.ht.che_do(ten), 11, "#1b7f4b" if bat else "#6b7f95")
         o_on, o_off = o_nut(i)
         self.ve_nut(p, o_on, "ON", bat)
         self.ve_nut(p, o_off, "OFF", not bat)
@@ -311,15 +331,15 @@ class BangDieuKhien(QWidget):
     def ve_the(self, p, x, y, ten, nhan, mau_so, tot):
         v = self.ht.do[ten]
         loi = "THẤP" if v < tot[0] else "CAO" if v > tot[1] else ""
-        self.ve_nen_the(p, x, y, 177, 64, "#ff5252" if loi else "#8fd0ff")
+        self.ve_nen_the(p, x, y, 177, 58, "#ff5252" if loi else "#8fd0ff")
         to(p, "#ffffff")
-        tron(p, x + 27, y + 32, 19)
+        tron(p, x + 27, y + 29, 19)
         p.save()
-        p.translate(x + 27, y + 32)
+        p.translate(x + 27, y + 29)
         self.ve_hinh(p, ten, True)
         p.restore()
-        chu(p, x + 54, y + 7, 120, 20, nhan, 12, "#35526e")
-        chu(p, x + 54, y + 27, 120, 28, mau_so.format(v), 19, "#c62828" if loi else CHU_DAM, True)
+        chu(p, x + 54, y + 5, 120, 20, nhan, 12, "#35526e")
+        chu(p, x + 54, y + 25, 120, 28, mau_so.format(v), 19, "#c62828" if loi else CHU_DAM, True)
         if loi:
             to(p, "#d32f2f")
             hop(p, x + 139, y + 4, 35, 15, 5)
@@ -375,9 +395,9 @@ class BangDieuKhien(QWidget):
 
     def ve_bieu_do(self, p, y, ten, ds, m, tot, khoang, du_doan=()):
         to(p, "#dcedfd")
-        hop(p, 22, y, 360, 146, 6)
+        hop(p, 22, y, 360, 114, 6)
         chu(p, 32, y + 3, 340, 20, ten, 12, CHU_DAM, True)
-        x0, y0, w, h = 60, y + 28, 310, 94
+        x0, y0, w, h = 60, y + 27, 310, 65
         to(p, "#b5d8fa")
         hop(p, x0, y0, w, h)
         tat = list(ds) + list(du_doan)
