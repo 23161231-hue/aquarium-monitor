@@ -1,12 +1,12 @@
 # HỆ THỐNG GIÁM SÁT BỂ CÁ THỦY SINH
-# File này cần file be_ca.py (bản PyQt6) nằm cùng thư mục. Chạy file này, không chạy be_ca.py.
+# File này cần file be_ca.py (bản PyQt5) nằm cùng thư mục. Chạy file này, không chạy be_ca.py.
 import random
 import sys
 from math import pi, sin
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
-from PyQt6.QtGui import QColor, QFont, QPainter, QPolygonF
-from PyQt6.QtWidgets import QApplication, QHBoxLayout, QWidget
+from PyQt5.QtCore import QPointF, QRectF, Qt, QTimer
+from PyQt5.QtGui import QColor, QFont, QPainter, QPolygonF
+from PyQt5.QtWidgets import QApplication, QHBoxLayout, QWidget
 
 try:
     import be_ca
@@ -111,7 +111,7 @@ class BeCaThongMinh(BeCa):
 
     def mousePressEvent(self, e):
         k, _, ly = self.khung()
-        if (e.position().y() - ly) / k < 108:
+        if (e.localPos().y() - ly) / k < 108:
             self.ht.gui_lenh("den", not self.ht.bat["den"])    # bấm vào đèn trong cảnh cũng đổi nút bên phải
             self.window().bang.update()
         else:
@@ -120,7 +120,7 @@ class BeCaThongMinh(BeCa):
     def paintEvent(self, e):
         super().paintEvent(e)
         p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.Antialiasing)
         k, lx, ly = self.khung()
         p.translate(lx, ly)
         p.scale(k, k)
@@ -179,13 +179,13 @@ CAM_BIEN = (("nhiet", "Nhiệt độ nước", "{:.1f} °C", NHIET_TOT), ("ph", 
 XANH_DAM, CHU_DAM = "#0d47a1", "#0b2545"
 
 
-def chu(p, x, y, w, h, s, co, m, dam=False, can=Qt.AlignmentFlag.AlignLeft):
+def chu(p, x, y, w, h, s, co, m, dam=False, can=Qt.AlignLeft):
     f = QFont("Segoe UI")
     f.setPixelSize(co)
     f.setBold(dam)
     p.setFont(f)
     p.setPen(QColor(m))
-    p.drawText(QRectF(x, y, w, h), (can | Qt.AlignmentFlag.AlignVCenter).value, s)
+    p.drawText(QRectF(x, y, w, h), int(can | Qt.AlignVCenter), s)
 
 
 def o_nut(i):
@@ -217,7 +217,7 @@ class BangDieuKhien(QWidget):
     def nut_tai(self, e):
         """Tìm nút nằm dưới con chuột."""
         k, lx, ly = self.khung()
-        pos = e.position()
+        pos = e.localPos()
         d = QPointF((pos.x() - lx) / k, (pos.y() - ly) / k)
         for i, (ten, _) in enumerate(THIET_BI):
             for o, bat in zip(o_nut(i), (True, False)):
@@ -229,7 +229,7 @@ class BangDieuKhien(QWidget):
         return None
 
     def mouseMoveEvent(self, e):
-        self.setCursor(Qt.CursorShape.PointingHandCursor if self.nut_tai(e) else Qt.CursorShape.ArrowCursor)
+        self.setCursor(Qt.PointingHandCursor if self.nut_tai(e) else Qt.ArrowCursor)
 
     def mousePressEvent(self, e):
         nut = self.nut_tai(e)
@@ -242,7 +242,7 @@ class BangDieuKhien(QWidget):
     # ----- Vẽ bảng -----
     def paintEvent(self, _):
         p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.Antialiasing)
         to(p, dai_mau(0, 0, self.width(), self.height(), (0, "#0a3fa8"), (.5, "#0b57cf"), (1, "#083a96")))
         p.drawRect(self.rect())
         k, lx, ly = self.khung()
@@ -283,7 +283,7 @@ class BangDieuKhien(QWidget):
 
     def ve_thong_tin(self, p):
         """Khung thông tin trường, khoa, môn học và sinh viên."""
-        giua, phai = Qt.AlignmentFlag.AlignHCenter, Qt.AlignmentFlag.AlignRight
+        giua, phai = Qt.AlignHCenter, Qt.AlignRight
         self.ve_nen_the(p, 12, 94, 380, 96)
         chu(p, 18, 99, 368, 22, TRUONG, 16, XANH_DAM, True, giua)
         chu(p, 18, 121, 368, 20, KHOA, 14, XANH_DAM, True, giua)
@@ -306,7 +306,7 @@ class BangDieuKhien(QWidget):
     def ve_nut(self, p, o, s, chon):
         to(p, XANH_DAM if chon else "#a9d3f5")
         p.drawRoundedRect(o, 6, 6)
-        chu(p, o.x(), o.y(), o.width(), o.height(), s, 12, "#ffffff" if chon else "#4d7ea8", True, Qt.AlignmentFlag.AlignHCenter)
+        chu(p, o.x(), o.y(), o.width(), o.height(), s, 12, "#ffffff" if chon else "#4d7ea8", True, Qt.AlignHCenter)
 
     def ve_nen_the(self, p, x, y, w, h, vien="#8fd0ff"):
         p.setPen(QColor(vien))
@@ -343,7 +343,7 @@ class BangDieuKhien(QWidget):
         if loi:
             to(p, "#d32f2f")
             hop(p, x + 139, y + 4, 35, 15, 5)
-            chu(p, x + 139, y + 4, 35, 15, loi, 10, "#ffffff", True, Qt.AlignmentFlag.AlignHCenter)
+            chu(p, x + 139, y + 4, 35, 15, loi, 10, "#ffffff", True, Qt.AlignHCenter)
 
     def ve_hinh(self, p, ten, bat):
         """Các biểu tượng nhỏ, tâm ở (0, 0)."""
@@ -380,7 +380,7 @@ class BangDieuKhien(QWidget):
         elif ten == "ph":
             to(p, dai_mau(-9, 0, 9, 0, (0, "#e53935"), (.35, "#fdd835"), (.65, "#43a047"), (1, "#3949ab")))
             hop(p, -13, -7, 26, 14, 4)
-            chu(p, -13, -7, 26, 14, "pH", 11, "#ffffff", True, Qt.AlignmentFlag.AlignHCenter)
+            chu(p, -13, -7, 26, 14, "pH", 11, "#ffffff", True, Qt.AlignHCenter)
         elif ten == "tds":
             to(p, "#29b6f6")
             net(p, 0, -13, (11, 0, 9, 8, 0, 11), (-9, 8, -11, 0, 0, -13))
@@ -419,17 +419,17 @@ class BangDieuKhien(QWidget):
             yy = cho(0, v).y()
             but(p, mau("#ffffff", 170), .8)
             ke(p, x0, yy, x0 + w, yy)
-            chu(p, 22, yy - 8, 34, 16, "{:.{}f}".format(v, 0 if v > 50 else 1), 10, "#35526e", False, Qt.AlignmentFlag.AlignRight)
+            chu(p, 22, yy - 8, 34, 16, "{:.{}f}".format(v, 0 if v > 50 else 1), 10, "#35526e", False, Qt.AlignRight)
         for i in range(0, so_x + 1, 10):
             xx = cho(i, duoi).x()
             but(p, mau("#ffffff", 170), .8)
             ke(p, xx, y0, xx, y0 + h)
-            chu(p, xx - 15, y0 + h + 2, 30, 16, str(i), 10, "#35526e", False, Qt.AlignmentFlag.AlignHCenter)
+            chu(p, xx - 15, y0 + h + 2, 30, 16, str(i), 10, "#35526e", False, Qt.AlignHCenter)
         but(p, m, 2)
         p.drawPolyline(QPolygonF([cho(i, v) for i, v in enumerate(ds)]))
         if du_doan:
             but_cu = p.pen()
-            but_cu.setCapStyle(Qt.PenCapStyle.FlatCap)
+            but_cu.setCapStyle(Qt.FlatCap)
             but_cu.setDashPattern([3, 2])
             p.setPen(but_cu)
             p.drawPolyline(QPolygonF([cho(len(ds) - 1 + i, v) for i, v in enumerate([ds[-1], *du_doan])]))
@@ -451,6 +451,11 @@ class CuaSo(QWidget):
 
 
 if __name__ == "__main__":
+    # PyQt5 không tự co giãn theo tỉ lệ màn hình (125%, 150%...) như PyQt6 nên phải bật ở đây
+    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
+    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+    if hasattr(Qt, "HighDpiScaleFactorRoundingPolicy"):
+        QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(sys.argv)
     man_hinh = app.primaryScreen()
     vung = man_hinh.availableGeometry()
@@ -458,4 +463,4 @@ if __name__ == "__main__":
     cua_so = CuaSo(max(1.0, min(2.0, rong * .75 / RONG * man_hinh.devicePixelRatio())))
     cua_so.resize(int(rong), int(rong * 9 / 16))
     cua_so.show()
-    sys.exit(app.exec())
+    sys.exit(app.exec_())

@@ -1,13 +1,21 @@
+import os
 import random
 import sys
 from math import atan2, cos, degrees, hypot, pi, radians, sin
 
-from PyQt6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer
-from PyQt6.QtGui import (
+import PyQt5
+from PyQt5.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer
+from PyQt5.QtGui import (
     QBrush, QColor, QLinearGradient, QPainter, QPainterPath, QPen,
     QPixmap, QPolygonF, QRadialGradient
 )
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt5.QtWidgets import QApplication, QWidget
+
+# Chỉ cho Qt chỗ chứa plugin, tránh lỗi: Could not find the Qt platform plugin "windows"
+PLUGIN = os.path.join(os.path.dirname(os.path.abspath(PyQt5.__file__)), "Qt5", "plugins")
+if os.path.isdir(PLUGIN):
+    os.environ["QT_PLUGIN_PATH"] = PLUGIN
+    os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"] = os.path.join(PLUGIN, "platforms")
 
 # ---- CHỈNH NHANH Ở ĐÂY ----
 RONG, CAO = 1211, 908  # khung cảnh
@@ -42,13 +50,13 @@ def dai_mau(x1, y1, x2, y2, *moc):
 
 
 def to(p, m):
-    p.setPen(Qt.PenStyle.NoPen)
+    p.setPen(Qt.NoPen)
     p.setBrush(QBrush(QColor(m) if isinstance(m, str) else m))
 
 
 def but(p, m, day):
-    p.setPen(QPen(QColor(m), day, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.setPen(QPen(QColor(m), day, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    p.setBrush(Qt.NoBrush)
 
 
 def tron(p, x, y, rx, ry=None):
@@ -613,9 +621,9 @@ class BeCa(QWidget):
     def lop(self, ham, x, y, w, h):
         """Vẽ sẵn một lớp cảnh ra ảnh cho nhẹ máy."""
         o = QPixmap(int(w * self.net), int(h * self.net))
-        o.fill(Qt.GlobalColor.transparent)
+        o.fill(Qt.transparent)
         p = QPainter(o)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.Antialiasing)
         p.scale(self.net, self.net)
         p.translate(-x, -y)
         ham(p)
@@ -642,7 +650,7 @@ class BeCa(QWidget):
 
     def mousePressEvent(self, e):
         k, lx, ly = self.khung()
-        pos = e.position()
+        pos = e.localPos()
         x, y = (pos.x() - lx) / k, (pos.y() - ly) / k
         if y < 108:
             self.den = not self.den  # bấm vào đèn: tắt hoặc bật
@@ -657,7 +665,7 @@ class BeCa(QWidget):
 
     def paintEvent(self, _):
         p = QPainter(self)
-        p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
         p.fillRect(self.rect(), QColor("#1b1d20"))
         k, lx, ly = self.khung()
         p.translate(lx, ly)
@@ -719,6 +727,11 @@ class BeCa(QWidget):
 
 
 if __name__ == "__main__":
+    # PyQt5 không tự co giãn theo tỉ lệ màn hình (125%, 150%...) như PyQt6 nên phải bật ở đây
+    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
+    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+    if hasattr(Qt, "HighDpiScaleFactorRoundingPolicy"):
+        QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(sys.argv)
     man_hinh = app.primaryScreen()
     vung = man_hinh.availableGeometry()
@@ -726,4 +739,4 @@ if __name__ == "__main__":
     cua_so = BeCa(max(1.0, min(2.0, k * man_hinh.devicePixelRatio())))
     cua_so.resize(int(RONG * k), int(CAO * k))
     cua_so.show()
-    sys.exit(app.exec())
+    sys.exit(app.exec_())

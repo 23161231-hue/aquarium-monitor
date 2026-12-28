@@ -1,6 +1,6 @@
 # Hệ thống điều khiển và giám sát bể cá thủy sinh
 
-Mô phỏng bể cá thủy sinh bằng Python và PyQt6.
+Mô phỏng bể cá thủy sinh bằng Python và PyQt5.
 
 - `giam_sat_be_ca.py` (Code 1): bảng điều khiển, số liệu cảm biến giả lập và biểu đồ.
 - `be_ca.py` (Code 2): mô phỏng đồ họa bể cá, dùng làm module cho Code 1.
